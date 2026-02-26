@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LeaveController; // Tambahkan ini agar tidak error
 
 /*
 |--------------------------------------------------------------------------
@@ -19,11 +20,18 @@ Route::post('/login', [AuthController::class, 'login']);
 */
 Route::middleware('auth:sanctum')->group(function () {
 
-    // 1. Cek Profil (Bisa diakses semua role: admin, manager, employee)
+    // 1. Cek Profil
     Route::get('/me', [AuthController::class, 'me']);
 
     // 2. Logout
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    /*
+    |--- Day 3: Core Leave API ---|
+    */
+    // Siapa pun yang sudah login bisa mengajukan cuti dan melihat daftar cutinya sendiri
+    Route::post('/leaves', [LeaveController::class, 'store']); // Create request
+    Route::get('/leaves', [LeaveController::class, 'index']);   // View requests
 
     /*
     |--- Contoh Rute Khusus Role ---|
@@ -34,6 +42,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/stats', function () {
             return response()->json(['message' => 'Ini data rahasia Admin']);
         });
+
+        // Opsional: Admin mungkin punya rute khusus untuk melihat semua cuti karyawan
+        // Route::get('/admin/leaves', [LeaveController::class, 'indexAll']);
     });
 
     // ADMIN dan MANAGER bisa akses rute ini
